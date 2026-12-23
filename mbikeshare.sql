@@ -10,11 +10,11 @@ a.yr,
 weekday,
 hr,
 rider_type,
-riders
+riders,
 price,
 COGS,
 riders*price as revenue,
-riders*price - COGS as profit
+riders*price - riders*COGS as profit
 from cte a
 left join cost_table b
 on a.yr = b.yr
