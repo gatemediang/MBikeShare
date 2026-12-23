@@ -1,4 +1,4 @@
-# MBike Share
+# MBike Share Demand & Pricing Analysis (SQL Server & Power BI)
 
 Analysis of two years of hourly bike share data (January 2021 to December 2022): how demand, revenue and profit changed, when people ride, and whether the price can rise again.
 
