@@ -4,6 +4,8 @@ Analysis of two years of hourly bike share data (January 2021 to December 2022):
 
 **[Open the live Power BI report](https://app.powerbi.com/view?r=eyJrIjoiMzliNzIyY2UtNWUwOS00Mzc0LWI2YjYtZTAyYzJlYTYxMjcyIiwidCI6IjM5NDUxZTFhLTVlMjYtNGZmOC05MGI1LTJlNmEyOGVlNGQ2MSJ9)** (no sign-in needed)
 
+**[Read the value report (PDF)](docs/mbike_share_Analytics_Value_Report.pdf)**: findings, what they are worth and recommended decisions, in plain English
+
 [![Overview page: riders, revenue, profit and margin, with revenue by month, season and hour](docs/images/1-overview.png)](https://app.powerbi.com/view?r=eyJrIjoiMzliNzIyY2UtNWUwOS00Mzc0LWI2YjYtZTAyYzJlYTYxMjcyIiwidCI6IjM5NDUxZTFhLTVlMjYtNGZmOC05MGI1LTJlNmEyOGVlNGQ2MSJ9)
 
 ## Headline results
@@ -50,6 +52,7 @@ The SQL and the current model give the same rows, riders, revenue and profit, in
 | `cost_table.csv` | Price and unit cost (COGS) for each year |
 | `mbikeshare.sql` | The SQL query |
 | `powerbi/MBike_Share.pbip` | The current report. Open it in Power BI Desktop and select Refresh |
+| `docs/mbike_share_Analytics_Value_Report.pdf` | Value report for non-technical readers |
 | `docs/images/` | Screenshots of the four report pages |
 | `powerbi/tools/` | Python scripts that generated the first version of the model and report files |
 
