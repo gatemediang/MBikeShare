@@ -1,0 +1,134 @@
+/// All report measures.
+table _Measures
+	lineageTag: fc1d4466-d65d-55a0-ba87-bebf15351348
+
+	/// Total riders.
+	measure Riders = SUM ( fact_rides[riders] )
+		formatString: #,0
+		displayFolder: 1 Core
+		lineageTag: 8e4028cf-839d-5790-8f82-71e13a10280c
+
+	/// Riders x price.
+	measure Revenue = SUM ( fact_rides[revenue] )
+		formatString: £#,0
+		displayFolder: 1 Core
+		lineageTag: 1e88b9a8-aef9-5209-8795-17d528dcd2d2
+
+	/// Riders x unit cost (COGS).
+	measure Cost = SUM ( fact_rides[cost] )
+		formatString: £#,0
+		displayFolder: 1 Core
+		lineageTag: 6cb1390f-e8ec-59f2-bd35-18406782d1ab
+
+	/// Revenue less cost of goods sold. Other costs are not in the data.
+	measure Profit = [Revenue] - [Cost]
+		formatString: £#,0
+		displayFolder: 1 Core
+		lineageTag: 848710d9-ea19-5572-9c86-eb286221146e
+
+	/// Profit divided by revenue.
+	measure 'Profit Margin %' = DIVIDE ( [Profit], [Revenue] )
+		formatString: 0.0%
+		displayFolder: 1 Core
+		lineageTag: f6cb3335-2060-524c-9cdf-269e8803f3ba
+
+	/// Revenue per rider, weighted by riders.
+	measure 'Average Price' = DIVIDE ( [Revenue], [Riders] )
+		formatString: £0.00
+		displayFolder: 1 Core
+		lineageTag: 618a39c4-d7ec-5f99-b412-6a28e6630b92
+
+	/// Share of riders by rider type.
+	measure 'Share of Riders %' = DIVIDE ( [Riders], CALCULATE ( [Riders], REMOVEFILTERS ( fact_rides[Rider Type] ) ) )
+		formatString: 0.0%
+		displayFolder: 2 Demand
+		lineageTag: de394ad3-3006-5743-b4c2-384c424568a2
+
+	/// Hours in the data. Each hour has one row per rider type, so one type is counted.
+	measure 'Hours Recorded' = CALCULATE ( COUNTROWS ( fact_rides ), REMOVEFILTERS ( fact_rides[Rider Type] ), fact_rides[Rider Type] = "Registered" )
+		formatString: #,0
+		displayFolder: 2 Demand
+		lineageTag: a9520c56-87d3-5708-97cb-16a6559e081f
+
+	/// Average revenue in one recorded hour.
+	measure 'Average Revenue per Hour' = DIVIDE ( [Revenue], [Hours Recorded] )
+		formatString: £#,0
+		displayFolder: 2 Demand
+		lineageTag: 07e91766-ff18-56d3-b085-7f7fa7ad338c
+
+	/// Hour with the most revenue in the current selection.
+	measure 'Peak Hour' = MAXX ( TOPN ( 1, VALUES ( dim_hour[Hour] ), [Revenue], DESC ), dim_hour[Hour] )
+		displayFolder: 2 Demand
+		lineageTag: a9282bfc-fe4c-59e5-8399-ef03297f35d2
+
+	/// Share of revenue earned in the hours starting 17:00 and 18:00.
+	measure '5pm to 7pm Share of Revenue %' = DIVIDE ( CALCULATE ( [Revenue], dim_hour[hour_no] IN { 17, 18 } ), CALCULATE ( [Revenue], REMOVEFILTERS ( dim_hour ) ) )
+		formatString: 0.0%
+		displayFolder: 2 Demand
+		lineageTag: 15a2fa2b-95e2-5c3e-9027-b3cac0a5973d
+
+	/// Change in price, 2022 against 2021.
+	measure 'Price Change %' = DIVIDE ( CALCULATE ( [Average Price], dim_month[Year] = "2022" ) - CALCULATE ( [Average Price], dim_month[Year] = "2021" ), CALCULATE ( [Average Price], dim_month[Year] = "2021" ) )
+		formatString: 0.0%
+		displayFolder: 3 Pricing
+		lineageTag: 66831cb5-f6cb-5073-91a6-65d4e11ef8ed
+
+	/// Change in riders, 2022 against 2021.
+	measure 'Rider Growth %' = DIVIDE ( CALCULATE ( [Riders], dim_month[Year] = "2022" ) - CALCULATE ( [Riders], dim_month[Year] = "2021" ), CALCULATE ( [Riders], dim_month[Year] = "2021" ) )
+		formatString: 0.0%
+		displayFolder: 3 Pricing
+		lineageTag: a72aa73a-069f-599f-b7ff-f7d75892b742
+
+	/// Change in revenue, 2022 against 2021.
+	measure 'Revenue Growth %' = DIVIDE ( CALCULATE ( [Revenue], dim_month[Year] = "2022" ) - CALCULATE ( [Revenue], dim_month[Year] = "2021" ), CALCULATE ( [Revenue], dim_month[Year] = "2021" ) )
+		formatString: 0.0%
+		displayFolder: 3 Pricing
+		lineageTag: 2cc7a3b7-130c-51aa-9f85-ce2088f4ffed
+
+	/// Change in profit, 2022 against 2021.
+	measure 'Profit Growth %' = DIVIDE ( CALCULATE ( [Profit], dim_month[Year] = "2022" ) - CALCULATE ( [Profit], dim_month[Year] = "2021" ), CALCULATE ( [Profit], dim_month[Year] = "2021" ) )
+		formatString: 0.0%
+		displayFolder: 3 Pricing
+		lineageTag: c5095d75-6c4e-5662-97e8-1a3727aa66bf
+
+	/// 2022 price after the selected rise.
+	measure 'Scenario Price' = CALCULATE ( [Average Price], dim_month[Year] = "2022" ) * ( 1 + SELECTEDVALUE ( 'Price Scenario'[price_rise], 0 ) )
+		formatString: £0.00
+		displayFolder: 3 Pricing
+		lineageTag: 8e0421f2-360a-5b7a-8db1-9f3534e7edea
+
+	/// Profit at the scenario price if 2022 rider numbers do not change.
+	measure 'Scenario Profit if Riders Hold' =
+			VAR _riders = CALCULATE ( [Riders], dim_month[Year] = "2022" )
+			VAR _unitCost = DIVIDE ( CALCULATE ( [Cost], dim_month[Year] = "2022" ), _riders )
+			RETURN _riders * ( [Scenario Price] - _unitCost )
+		formatString: £#,0
+		displayFolder: 3 Pricing
+		lineageTag: ae1deb84-c492-5ab2-9d22-e8395640a9fc
+
+	/// Share of 2022 riders that could be lost before profit falls below the 2022 level.
+	measure 'Break-even Rider Loss %' = 1 - DIVIDE ( CALCULATE ( [Profit], dim_month[Year] = "2022" ), [Scenario Profit if Riders Hold] )
+		formatString: 0.0%
+		displayFolder: 3 Pricing
+		lineageTag: c70a230b-0d9e-5d5f-8567-f8d29e3f9f27
+
+	/// Placeholder column so the table can hold measures.
+	column measure_table
+		dataType: string
+		isHidden
+		lineageTag: 5e06584a-2595-51c0-89c5-e9957cae46b4
+		summarizeBy: none
+		sourceColumn: measure_table
+
+		annotation SummarizationSetBy = User
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Out = #table(type table [measure_table = text], {})
+				in
+				    Out
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,66 @@
+/// The 24 months in the data.
+table dim_month
+	lineageTag: 75e685dc-1427-5c4a-b38b-e7996f4143b1
+
+	/// Year and month, yyyymm.
+	column month_key
+		dataType: int64
+		isHidden
+		isKey
+		lineageTag: f53d40a1-5523-5a2b-a6ba-b3b992b33722
+		summarizeBy: none
+		sourceColumn: month_key
+
+		annotation SummarizationSetBy = User
+
+	/// Calendar year.
+	column Year
+		dataType: string
+		lineageTag: ae7184b3-9169-5891-813e-50e23abd05d8
+		summarizeBy: none
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = User
+
+	/// Month name.
+	column Month
+		dataType: string
+		lineageTag: 098cfff2-75b1-5320-bb7f-e74305d84239
+		summarizeBy: none
+		sourceColumn: Month
+		sortByColumn: month_no
+
+		annotation SummarizationSetBy = User
+
+	/// Month number.
+	column month_no
+		dataType: int64
+		isHidden
+		lineageTag: 02cb4035-83d8-58c6-b6d0-6d0dfb2e7e2a
+		summarizeBy: none
+		sourceColumn: month_no
+
+		annotation SummarizationSetBy = User
+
+	/// Month and year label.
+	column 'Month Year'
+		dataType: string
+		lineageTag: 4678af6c-fab3-5b77-b991-87ecf3ba9855
+		summarizeBy: none
+		sourceColumn: Month Year
+		sortByColumn: month_key
+
+		annotation SummarizationSetBy = User
+
+	partition dim_month = m
+		mode: import
+		source =
+				let
+				    Names = {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"},
+				    Rows = List.Combine(List.Transform({2021, 2022}, (y) => List.Transform({1..12}, (m) => {y * 100 + m, Text.From(y), Names{m - 1}, m, Names{m - 1} & " " & Text.End(Text.From(y), 2)}))),
+				    Out = #table(type table [month_key = Int64.Type, Year = text, Month = text, month_no = Int64.Type, #"Month Year" = text], Rows)
+				in
+				    Out
+
+	annotation PBI_ResultType = Table
+

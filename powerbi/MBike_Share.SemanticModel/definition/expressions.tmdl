@@ -1,0 +1,18 @@
+/// Folder on raw.githubusercontent.com that holds the CSV files (owner/repo/branch/).
+expression GitHubDataPath = "gatemediang/MBikeShare/main/" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: e014cf88-8711-5c0a-8101-f3c5071b9f4a
+
+	annotation PBI_ResultType = Text
+
+/// Reads one CSV from GitHub and promotes headers. The host is fixed so the service can refresh without a gateway.
+expression fnGetCsv =
+		(fileName as text) as table =>
+		let
+		    Source = Web.Contents("https://raw.githubusercontent.com", [RelativePath = GitHubDataPath & fileName]),
+		    Csv = Csv.Document(Source, [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv])
+		in
+		    Table.PromoteHeaders(Csv, [PromoteAllScalars = true])
+	lineageTag: 732566bb-c067-5d71-b8f1-b0e901488bc6
+
+	annotation PBI_ResultType = Function
+

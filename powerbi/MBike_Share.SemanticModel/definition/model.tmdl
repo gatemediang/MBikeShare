@@ -1,0 +1,25 @@
+model Model
+	culture: en-GB
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-GB
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["GitHubDataPath", "fnGetCsv", "_Measures", "fact_rides", "dim_month", "dim_hour", "dim_weekday", "dim_season", "Price Scenario"]
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table _Measures
+ref table fact_rides
+ref table dim_month
+ref table dim_hour
+ref table dim_weekday
+ref table dim_season
+ref table 'Price Scenario'
+
+ref cultureInfo en-GB
+

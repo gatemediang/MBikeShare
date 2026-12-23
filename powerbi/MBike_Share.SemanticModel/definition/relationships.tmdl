@@ -1,0 +1,16 @@
+relationship 3a7f2215-2ae7-58c8-b503-2b8e7f3ff5ef
+	fromColumn: fact_rides.month_key
+	toColumn: dim_month.month_key
+
+relationship 1477c376-27a1-50f4-9f63-0a13edd0af04
+	fromColumn: fact_rides.hour_no
+	toColumn: dim_hour.hour_no
+
+relationship b536732f-9acf-54a5-a36c-2fc6106129b9
+	fromColumn: fact_rides.weekday_no
+	toColumn: dim_weekday.weekday_no
+
+relationship ced426f1-7f4d-5dbf-a556-9481957ab093
+	fromColumn: fact_rides.season_no
+	toColumn: dim_season.season_no
+

@@ -1,0 +1,35 @@
+/// Hours of the day.
+table dim_hour
+	lineageTag: 4af6e0f2-0f34-55b1-8e26-4e79a897a721
+
+	/// Hour of day, 0 to 23.
+	column hour_no
+		dataType: int64
+		isHidden
+		isKey
+		lineageTag: bcdb2f47-33ab-5d16-943a-868eb99fa1d9
+		summarizeBy: none
+		sourceColumn: hour_no
+
+		annotation SummarizationSetBy = User
+
+	/// Hour label, start of the hour.
+	column Hour
+		dataType: string
+		lineageTag: ca7c4384-751f-540b-a1a8-ad75ca501b64
+		summarizeBy: none
+		sourceColumn: Hour
+		sortByColumn: hour_no
+
+		annotation SummarizationSetBy = User
+
+	partition dim_hour = m
+		mode: import
+		source =
+				let
+				    Out = #table(type table [hour_no = Int64.Type, Hour = text], List.Transform({0..23}, each {_, Text.PadStart(Text.From(_), 2, "0") & ":00"}))
+				in
+				    Out
+
+	annotation PBI_ResultType = Table
+

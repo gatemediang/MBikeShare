@@ -1,0 +1,116 @@
+/// One row per hour and rider type, from the two yearly files, with price and unit cost joined by year.
+table fact_rides
+	lineageTag: 0f11d526-e0ec-53df-9a73-7b090286ac49
+
+	/// Year and month, yyyymm.
+	column month_key
+		dataType: int64
+		isHidden
+		lineageTag: dee2e1c3-3e47-51e3-b450-86a26ce19ff3
+		summarizeBy: none
+		sourceColumn: month_key
+
+		annotation SummarizationSetBy = User
+
+	/// Hour of day, 0 to 23.
+	column hour_no
+		dataType: int64
+		isHidden
+		lineageTag: 44c526e0-72e0-5c4b-bb35-c7e4c5fd1e6b
+		summarizeBy: none
+		sourceColumn: hour_no
+
+		annotation SummarizationSetBy = User
+
+	/// Weekday as supplied in the file, 0 = Sunday. It does not match the 2021-22 calendar, so it is used as given.
+	column weekday_no
+		dataType: int64
+		isHidden
+		lineageTag: 684096cd-a0f1-5ead-af8d-7d5a6a9de91f
+		summarizeBy: none
+		sourceColumn: weekday_no
+
+		annotation SummarizationSetBy = User
+
+	/// Season code 1 to 4.
+	column season_no
+		dataType: int64
+		isHidden
+		lineageTag: e19a7ebb-3171-5b19-9a91-54ef0cf1ac00
+		summarizeBy: none
+		sourceColumn: season_no
+
+		annotation SummarizationSetBy = User
+
+	/// Working day, or weekend and public holiday, as flagged in the file.
+	column 'Day Type'
+		dataType: string
+		lineageTag: d5a468fb-afb1-52ea-9b3c-3cd466837a84
+		summarizeBy: none
+		sourceColumn: Day Type
+
+		annotation SummarizationSetBy = User
+
+	/// Casual or registered.
+	column 'Rider Type'
+		dataType: string
+		lineageTag: 7f766ef6-3259-55a7-83b7-7c3549e090ea
+		summarizeBy: none
+		sourceColumn: Rider Type
+
+		annotation SummarizationSetBy = User
+
+	/// Riders in the hour.
+	column riders
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 3a7fa558-f3de-58e4-8706-98e108d01289
+		summarizeBy: none
+		sourceColumn: riders
+
+		annotation SummarizationSetBy = User
+
+	/// Riders x price.
+	column revenue
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: 214d71d2-3024-51c2-b9b9-e736be75d909
+		summarizeBy: none
+		sourceColumn: revenue
+
+		annotation SummarizationSetBy = User
+
+	/// Riders x unit cost (COGS).
+	column cost
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: d86f3165-dd9e-5c98-a42f-e1b03bc19e0d
+		summarizeBy: none
+		sourceColumn: cost
+
+		annotation SummarizationSetBy = User
+
+	partition fact_rides = m
+		mode: import
+		source =
+				let
+				    Types = {{"season", Int64.Type}, {"yr", Int64.Type}, {"mnth", Int64.Type}, {"hr", Int64.Type}, {"weekday", Int64.Type}, {"workingday", Int64.Type}, {"rider_type", type text}, {"riders", Int64.Type}},
+				    Rides = Table.Combine({fnGetCsv("bike_share_yr_0.csv"), fnGetCsv("bike_share_yr_1.csv")}),
+				    Typed = Table.TransformColumnTypes(Rides, Types, "en-GB"),
+				    Prices = Table.TransformColumnTypes(fnGetCsv("cost_table.csv"), {{"yr", Int64.Type}, {"price", type number}, {"COGS", type number}}, "en-GB"),
+				    Joined = Table.ExpandTableColumn(Table.NestedJoin(Typed, {"yr"}, Prices, {"yr"}, "p", JoinKind.LeftOuter), "p", {"price", "COGS"}),
+				    Month = Table.AddColumn(Joined, "month_key", each (2021 + [yr]) * 100 + [mnth], Int64.Type),
+				    DayType = Table.AddColumn(Month, "Day Type", each if [workingday] = 1 then "Working day" else "Weekend or holiday", type text),
+				    Rider = Table.AddColumn(DayType, "Rider Type", each Text.Proper([rider_type]), type text),
+				    Revenue = Table.AddColumn(Rider, "revenue", each [riders] * [price], type number),
+				    Cost = Table.AddColumn(Revenue, "cost", each [riders] * [COGS], type number),
+				    Renamed = Table.RenameColumns(Cost, {{"hr", "hour_no"}, {"weekday", "weekday_no"}, {"season", "season_no"}}),
+				    Out = Table.SelectColumns(Renamed, {"month_key", "hour_no", "weekday_no", "season_no", "Day Type", "Rider Type", "riders", "revenue", "cost"})
+				in
+				    Out
+
+	annotation PBI_ResultType = Table
+

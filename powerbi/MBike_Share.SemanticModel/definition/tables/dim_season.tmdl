@@ -1,0 +1,35 @@
+/// Seasons. Codes run from 21 December, so code 1 is winter.
+table dim_season
+	lineageTag: 916c09f6-9db9-54a6-8b28-c81e6104cc05
+
+	/// Season code.
+	column season_no
+		dataType: int64
+		isHidden
+		isKey
+		lineageTag: 01c60bf8-67f9-5d04-a33e-875f83690d27
+		summarizeBy: none
+		sourceColumn: season_no
+
+		annotation SummarizationSetBy = User
+
+	/// Season name.
+	column Season
+		dataType: string
+		lineageTag: 027d0579-c12d-5176-87f8-446ae13e15f4
+		summarizeBy: none
+		sourceColumn: Season
+		sortByColumn: season_no
+
+		annotation SummarizationSetBy = User
+
+	partition dim_season = m
+		mode: import
+		source =
+				let
+				    Out = #table(type table [season_no = Int64.Type, Season = text], {{1, "Winter"}, {2, "Spring"}, {3, "Summer"}, {4, "Autumn"}})
+				in
+				    Out
+
+	annotation PBI_ResultType = Table
+

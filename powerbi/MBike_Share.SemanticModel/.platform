@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "MBike_Share"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "5a4f676d-b13a-5727-ae79-ca616eda2448"
+  }
+}

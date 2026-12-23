@@ -1,0 +1,36 @@
+/// Price rises to test against the 2022 price.
+table 'Price Scenario'
+	lineageTag: 74d2db99-b16a-503d-a338-d6d88afdabb9
+
+	/// Price rise as a fraction.
+	column price_rise
+		dataType: double
+		isHidden
+		isKey
+		formatString: 0%
+		lineageTag: 0069cc4b-8aa9-5c6b-8bf7-cfcc4d8f5ad3
+		summarizeBy: none
+		sourceColumn: price_rise
+
+		annotation SummarizationSetBy = User
+
+	/// Price rise label.
+	column 'Price Rise Label'
+		dataType: string
+		lineageTag: fdba1e30-8ab9-5985-8abf-d569c7b515ea
+		summarizeBy: none
+		sourceColumn: Price Rise Label
+		sortByColumn: price_rise
+
+		annotation SummarizationSetBy = User
+
+	partition 'Price Scenario' = m
+		mode: import
+		source =
+				let
+				    Out = #table(type table [price_rise = number, #"Price Rise Label" = text], {{0, "No change"}, {0.05, "+5%"}, {0.1, "+10%"}, {0.15, "+15%"}, {0.2, "+20%"}, {0.25, "+25%"}})
+				in
+				    Out
+
+	annotation PBI_ResultType = Table
+

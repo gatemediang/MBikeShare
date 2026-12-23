@@ -1,0 +1,46 @@
+/// Days of the week, using the codes supplied in the file.
+table dim_weekday
+	lineageTag: c339914d-c83a-50af-b1ef-df84ae08ea55
+
+	/// 0 = Sunday to 6 = Saturday.
+	column weekday_no
+		dataType: int64
+		isHidden
+		isKey
+		lineageTag: 4966293c-0084-5e1e-81d5-a7d7f5f84319
+		summarizeBy: none
+		sourceColumn: weekday_no
+
+		annotation SummarizationSetBy = User
+
+	/// Day name.
+	column Weekday
+		dataType: string
+		lineageTag: 2f334767-82bb-5e9f-ad35-e23bbc3c41d3
+		summarizeBy: none
+		sourceColumn: Weekday
+		sortByColumn: weekday_sort
+
+		annotation SummarizationSetBy = User
+
+	/// Monday first.
+	column weekday_sort
+		dataType: int64
+		isHidden
+		lineageTag: edc1d0c5-3041-57de-bc21-5622588034ee
+		summarizeBy: none
+		sourceColumn: weekday_sort
+
+		annotation SummarizationSetBy = User
+
+	partition dim_weekday = m
+		mode: import
+		source =
+				let
+				    Out = #table(type table [weekday_no = Int64.Type, Weekday = text, weekday_sort = Int64.Type],
+				        {{1, "Mon", 1}, {2, "Tue", 2}, {3, "Wed", 3}, {4, "Thu", 4}, {5, "Fri", 5}, {6, "Sat", 6}, {0, "Sun", 7}})
+				in
+				    Out
+
+	annotation PBI_ResultType = Table
+
